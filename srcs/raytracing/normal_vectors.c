@@ -54,15 +54,13 @@ t_vector	get_nv_cone(t_vector intersect, t_cone *cone, t_ray ray)
 {
 	t_vector	axis_point;
 	t_vector	radial;
-	double		cos_angle;
 
 	axis_point = add_v(cone->position, scale_v(cone->orientation,
 				dot_v(subtract_v(intersect, cone->position),
 					cone->orientation)));
 	radial = normalize_v(subtract_v(intersect, axis_point));
-	cos_angle = cone->height / sqrt(pow(cone->height, 2) + pow(cone->diam / 2,
-				2));
 	(void)ray;
-	radial = add_v(radial, scale_v(cone->orientation, -cos_angle));
+	radial = add_v(radial, scale_v(cone->orientation,
+				cone->diam / 2 / cone->height));
 	return (scale_v(normalize_v(radial), -1));
 }

@@ -50,10 +50,10 @@ t_vector	get_color_sphere(t_sphere *sphere, t_raytrace_info *raytrace)
 	raytrace->u_val = 0.5 + (atan2(raytrace->normal_vector.z,
 				raytrace->normal_vector.x) / (2 * PI));
 	raytrace->v_val = 0.5 + (asin(raytrace->normal_vector.y) / PI);
-	if (raytrace->normal_vector.x == 1)
-		raytrace->tangent = (t_vector){0, 1, 0};
+	if (fabs(raytrace->normal_vector.y) > 1 - 1e-9)
+		raytrace->tangent = (t_vector){1, 0, 0};
 	else
-		raytrace->tangent = normalize_v(cross_product((t_vector){1, 0, 0},
+		raytrace->tangent = normalize_v(cross_product((t_vector){0, 1, 0},
 					raytrace->normal_vector));
 	raytrace->bitangent = cross_product(raytrace->tangent,
 			raytrace->normal_vector);
@@ -88,8 +88,9 @@ t_vector	get_color_cylinder(t_cylinder *cylinder, t_raytrace_info *raytrace)
 			raytrace->tangent);
 	raytrace->u_val = 8 * (1.0 - atan2(dot_v(p_local, raytrace->bitangent),
 				dot_v(p_local, raytrace->tangent)) / (PI * 2));
-	if (raytrace->u_val < 0)
-		raytrace->u_val += 1;
+	raytrace->tangent = cylinder->orientation;
+	raytrace->bitangent = cross_product(raytrace->normal_vector,
+			cylinder->orientation);
 	if (raytrace->object->texture == NULL)
 		return (color_to_vector(cylinder->color));
 	return (int_color_to_vector(get_pixel_color(raytrace->object->texture->img,
@@ -141,9 +142,9 @@ void	recalculate_normal_vector(t_raytrace_info *raytrace)
 	x = (int)(raytrace->u_val * bump->width) % bump->width;
 	y = (int)(raytrace->v_val * bump->height) % bump->height;
 	if (x < 0)
-		x += raytrace->object->texture->width;
+		x += bump->width;
 	if (y < 0)
-		y += raytrace->object->texture->height;
+		y += bump->height;
 	p = int_color_to_vector(get_pixel_color(bump->img, x, y));
 	p = subtract_v(scale_v(divide_v(p, 255.0), 2.0), (t_vector){1.0, 1.0, 1.0});
 	raytrace->normal_vector = normalize_v((t_vector){p.x * raytrace->tangent.x

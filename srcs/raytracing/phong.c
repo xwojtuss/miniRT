@@ -53,16 +53,15 @@ static void	calculate_color(t_vector *total_color, t_lights *curr,
 	t_vector	view_vector;
 	t_vector	specular;
 
-	diffuse = scale_v_color(info.color, scale_v(color_to_vector(curr->color),
-				info.object->constants.diffuse * fmax(0, dot_v(light_dir,
-						info.normal_vector)) * curr->brightness));
 	reflected_ray = reflect_ray(light_dir, info.normal_vector);
 	view_vector = normalize_v(subtract_v(info.scene->camera->position,
 				info.inter));
-	specular = scale_v(color_to_vector(curr->color),
-			info.object->constants.specular * pow(fmax(0, dot_v(reflected_ray,
-						view_vector)), info.object->constants.shininess)
-			* curr->brightness);
+	diffuse = scale_v_color(info.color, scale_v(color_to_vector(curr->color),
+				model_fd(info, light_dir, view_vector) * curr->brightness));
+	specular = (t_vector){0, 0, 0};
+	if (dot_v(light_dir, info.normal_vector) > 0)
+		specular = scale_v(color_to_vector(curr->color), model_fs(info,
+					light_dir, view_vector, reflected_ray) * curr->brightness);
 	*total_color = add_v(*total_color, add_v(specular, diffuse));
 }
 
@@ -72,11 +71,9 @@ int	phong_reflection(t_raytrace_info info)
 	t_vector	light_dir;
 	t_lights	*curr;
 
-	info.object->constants.ambient = info.scene->ambient->brightness;
 	total_color = scale_v_color(info.color,
 			scale_v(color_to_vector(info.scene->ambient->color),
-				info.scene->ambient->brightness
-				* info.object->constants.ambient));
+				info.scene->ambient->brightness));
 	info.inter = subtract_v(info.inter, scale_v(info.normal_vector,
 				OFFSET_NORMAL));
 	curr = info.scene->light;

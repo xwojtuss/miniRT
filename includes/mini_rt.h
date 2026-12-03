@@ -26,8 +26,8 @@
 # define KEY_CLOSE_WINDOW 17
 # define KEY_ESC 65307
 
-# define WIN_HEIGHT_DEFAULT 1080
-# define WIN_WIDTH_DEFAULT 1920
+# define WIN_HEIGHT_DEFAULT 540
+# define WIN_WIDTH_DEFAULT 960
 
 # define FLOAT_PITCH_LIMIT 0.98
 
@@ -186,6 +186,16 @@ typedef struct s_line
 	float				length;
 }						t_line;
 
+typedef enum e_light_model
+{
+	PHONG,
+	BLINN_PHONG,
+	WARD,
+	COOK_TORRANCE,
+	OREN_NAYAR,
+	ASHIKHMIN_SHIRLEY
+}						t_light_model;
+
 typedef struct s_scene
 {
 	void				*mlx;
@@ -206,6 +216,7 @@ typedef struct s_scene
 	t_lights			*light;
 	t_ambient			*ambient;
 	t_camera			*camera;
+	int					light_model;
 }						t_scene;
 
 //	SRCS

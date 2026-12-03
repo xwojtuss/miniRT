@@ -44,13 +44,28 @@ void	open_textures(t_scene *scene)
 	}
 }
 
+static char	*get_window_title(int light_model)
+{
+	if (light_model == BLINN_PHONG)
+		return ("miniRT blinn-phong");
+	if (light_model == WARD)
+		return ("miniRT ward");
+	if (light_model == COOK_TORRANCE)
+		return ("miniRT cook-torrance");
+	if (light_model == OREN_NAYAR)
+		return ("miniRT oren-nayar");
+	if (light_model == ASHIKHMIN_SHIRLEY)
+		return ("miniRT ashikhmin-shirley");
+	return ("miniRT phong");
+}
+
 void	initialize_mlx(t_scene *scene)
 {
 	scene->mlx = mlx_init();
 	if (!scene->mlx)
 		err_free("Could not initialize mlx", scene);
 	scene->win = mlx_new_window(scene->mlx, scene->win_width, scene->win_height,
-			"miniRT");
+			get_window_title(scene->light_model));
 	if (!scene->win)
 		err_free("Could not create window", scene);
 	scene->img.img = mlx_new_image(scene->mlx, scene->win_width,

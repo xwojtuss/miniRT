@@ -36,6 +36,28 @@ typedef struct s_raytrace_info
 
 //	SRCS
 //		RAYTRACING
+//			LIGHT_MODELS.C
+
+double					model_fs(t_raytrace_info info, t_vector light_dir,
+							t_vector view_vector, t_vector reflected_ray);
+
+//			MODEL_COOK_TORRANCE.C
+
+double					cook_torrance_fs(t_raytrace_info info,
+							t_vector light_dir, t_vector view_vector);
+
+//			DIFFUSE_MODELS.C
+
+double					model_fd(t_raytrace_info info, t_vector light_dir,
+							t_vector view_vector);
+
+//			MODEL_ASHIKHMIN_SHIRLEY.C
+
+double					get_ashikhmin_shirley(t_raytrace_info info,
+							t_vector light_dir, t_vector view_vector);
+double					ashikhmin_shirley_fd(t_raytrace_info info,
+							t_vector light_dir, t_vector view_vector);
+
 //			PHONG.C
 
 int						phong_reflection(t_raytrace_info info);
@@ -52,6 +74,10 @@ t_vector				get_color_cylinder(t_cylinder *cylinder,
 t_vector				get_color_cone(t_cone *cone, t_raytrace_info *raytrace);
 void					recalculate_normal_vector(t_raytrace_info *raytrace);
 
+# define SHADE_EPSILON 1e-4
+# define BLINN_EXPONENT_SCALE 4
+# define WARD_ANISOTROPY 2
+# define ASHIKHMIN_ANISOTROPY 4
 # define SPECULAR_CONST 0.5
 # define DIFFUSE_CONST 0.7
 # define AMBIENT_CONST 0.3

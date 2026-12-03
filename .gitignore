@@ -51,3 +51,11 @@ valgrind.log
 Module.symvers
 Mkfile.old
 dkms.conf
+
+# miniRT
+miniRT
+libs/
+
+# Editor / OS
+.idea/
+.DS_Store
